@@ -21,6 +21,7 @@ namespace GymManagementSystem
             builder.Services.AddScoped<BLL.Services.Interfaces.IMemberService, MemberService>();
             builder.Services.AddScoped<IPlanRepository, PlanRepository>();
             builder.Services.AddScoped<IPlanService, PlanService>();
+            builder.Services.AddScoped<ITrainerService, TrainerService>();
 
             var app = builder.Build();
 
