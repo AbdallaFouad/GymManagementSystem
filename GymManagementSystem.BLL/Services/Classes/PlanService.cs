@@ -11,20 +11,18 @@ namespace GymManagementSystem.BLL.Services.Classes
 {
     public class PlanService : IPlanService
     {
-        private readonly IGenericRepository<Plan> _planRepo;
-        private readonly IGenericRepository<Membership> _membershipRepo;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public PlanService(IGenericRepository<Plan> planRepo,
-            IGenericRepository<Membership> membershipRepo)
+        public PlanService(IUnitOfWork unitOfWork)
         {
-            _planRepo = planRepo;
-            _membershipRepo = membershipRepo;
+            _unitOfWork = unitOfWork;
         }
 
 
         public async Task<IEnumerable<PlanViewModel>> GetAllPlansAsync(CancellationToken ct = default)
         {
-            var plans = await _planRepo.GetAllAsync(ct: ct);
+
+            var plans = await _unitOfWork.GetRepository<Plan>().GetAllAsync(ct: ct);
             var plansViewModel = plans.Select(p => new PlanViewModel()
             {
                 Id = p.Id,
@@ -39,7 +37,7 @@ namespace GymManagementSystem.BLL.Services.Classes
 
         public async Task<PlanViewModel> GetPlanByIdAsync(int planId, CancellationToken ct = default)
         {
-            var plan = await _planRepo.GetByIdAsync(planId, ct);
+            var plan = await _unitOfWork.GetRepository<Plan>().GetByIdAsync(planId, ct);
             return plan is null ? null : new PlanViewModel() 
             {
                 Id = plan.Id,
@@ -53,7 +51,7 @@ namespace GymManagementSystem.BLL.Services.Classes
 
         public async Task<UpdatePlanViewModel> GetPlanToUpdateAsync(int planId, CancellationToken ct = default)
         {
-            var plan = await _planRepo.GetByIdAsync(planId, ct);
+            var plan = await _unitOfWork.GetRepository<Plan>().GetByIdAsync(planId, ct);
             if (plan is null || !plan.IsActive) return null;
             if (await HasActiveMembershipAsync(planId, ct)) return null;
             return new UpdatePlanViewModel() 
@@ -67,19 +65,20 @@ namespace GymManagementSystem.BLL.Services.Classes
 
         public async Task<bool> ToogleActivationAsync(int planId, CancellationToken ct = default)
         {
-            var plan = await _planRepo.GetByIdAsync(planId ,ct );
+            var plan = await _unitOfWork.GetRepository<Plan>().GetByIdAsync(planId ,ct );
             if (plan is null) return false;
             if (plan.IsActive && await HasActiveMembershipAsync(planId, ct))
                 return false;
             plan.IsActive = !plan.IsActive;
             plan.UpdatedAt = DateTime.Now;
-            var result = await _planRepo.UpdateAsync(plan, ct);
+            _unitOfWork.GetRepository<Plan>().UpdateAsync(plan);
+            var result = await _unitOfWork.SaveChangesAsync(ct);
             return result > 0;
         }
 
         public async Task<bool> UpdatePLanAsync(int planId, UpdatePlanViewModel model, CancellationToken ct = default)
         {
-            var plan = await _planRepo.GetByIdAsync(planId, ct);
+            var plan = await _unitOfWork.GetRepository<Plan>().GetByIdAsync(planId, ct);
             if (plan is null || !plan.IsActive) return false;
             if (await HasActiveMembershipAsync(planId, ct)) return false;
 
@@ -87,13 +86,14 @@ namespace GymManagementSystem.BLL.Services.Classes
             plan.DurationDays = model.DurationDays;
             plan.Price = model.Price;
             plan.UpdatedAt = DateTime.Now;
-            var result = await _planRepo.UpdateAsync(plan, ct);
+            _unitOfWork.GetRepository<Plan>().UpdateAsync(plan);
+            var result = await _unitOfWork.SaveChangesAsync(ct);
             return result > 0;
         }
         #region HelperMethods
         private async Task<bool> HasActiveMembershipAsync(int planId, CancellationToken ct) 
         {
-            return await _membershipRepo.AnyAsync(m => m.PlanId == planId && m.EndDate > DateTime.Now);
+            return await _unitOfWork.GetRepository<Membership>().AnyAsync(m => m.PlanId == planId && m.EndDate > DateTime.Now);
         }
         #endregion
     }
