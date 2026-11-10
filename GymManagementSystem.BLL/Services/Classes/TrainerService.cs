@@ -80,7 +80,7 @@ namespace GymManagementSystem.BLL.Services.Classes
 
         public async Task<TrainerToUpdateViewModel?> GetTrainerToUpdateAsync(int trainerId, CancellationToken ct = default)
         {
-            var trainer = _unitOfWork.GetRepository<Trainer>().GetByIdAsync(trainerId, ct).Result;
+            var trainer = await _unitOfWork.GetRepository<Trainer>().GetByIdAsync(trainerId, ct);
             return trainer is null ? null : new TrainerToUpdateViewModel()
             {
                 Name = trainer.Name,

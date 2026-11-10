@@ -97,7 +97,7 @@ namespace GymManagementSystem.BLL.Services.Classes
                 var plan = await _unitOfWork.GetRepository<Plan>().GetByIdAsync(membership.PlanId, ct);
                 memberViewModel.PlanName = plan?.Name!;
                 memberViewModel.MembershipStartDate = membership.CreatedAt.ToShortDateString();
-                memberViewModel.MembershipStartDate = membership.EndDate.ToShortDateString();
+                memberViewModel.MembershipEndDate = membership.EndDate.ToShortDateString();
 
             }
             return memberViewModel;
