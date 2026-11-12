@@ -1,0 +1,17 @@
+﻿using GymManagementSystem.BLL.ViewModels.PlanViewModels;
+using GymManagementSystem.BLL.ViewModels.SessionViewModels;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace GymManagementSystem.BLL.Services.Interfaces
+{
+    public interface ISessionService
+    {
+        Task<IEnumerable<SessionViewModel>> GetAllSessionsAsync(CancellationToken ct = default);
+        //Task<SessionViewModel> GetSessionByIdAsync(int sessionId, CancellationToken ct = default);
+        //Task<UpdateSessionViewModel> GetSessionToUpdateAsync(int sessionId, CancellationToken ct = default);
+        //Task<bool> UpdateSessionAsync(int id, UpdateSessionViewModel model, CancellationToken ct = default);
+
+    }
+}

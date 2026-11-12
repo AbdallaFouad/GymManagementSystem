@@ -7,15 +7,20 @@ using System.Text;
 
 namespace GymManagementSystem.DAL.Repositories.Classes
 {
+
     public class UnitOfWork : IUnitOfWork
     {
+        public ISessionRepository SessionRepository { get; }
+
         private readonly GymDbContext _dbContext;
         private readonly Dictionary<string, object> repositories = [];
 
-        public UnitOfWork(GymDbContext dbContext)
+        public UnitOfWork(GymDbContext dbContext, ISessionRepository sessionRepository)
         {
             _dbContext = dbContext;
+            SessionRepository = sessionRepository;
         }
+
 
         public IGenericRepository<TEntity> GetRepository<TEntity>() where TEntity : BaseEntity, new()
         {
