@@ -1,5 +1,6 @@
-using AutoMapper;
+﻿using AutoMapper;
 using GymManagementSystem.BLL.ViewModels.MemberViewModels;
+using GymManagementSystem.BLL.ViewModels.SessionViewModels;
 using GymManagementSystem.DAL.Data.Models;
 using System;
 using System.Collections.Generic;
@@ -12,6 +13,7 @@ namespace GymManagementSystem.BLL.Helpers
         public MappingProfile()
         {
             MapMember();
+            MapSession();
 
         }
 
@@ -48,6 +50,20 @@ namespace GymManagementSystem.BLL.Helpers
                     dest.Address.City = src.City;
                     dest.UpdatedAt = DateTime.Now;
                 });
+        }
+        private void MapSession() 
+        {
+            // The entity property is spelled "Capicity", so it has to be mapped by hand.
+            CreateMap<CreateSessionViewModel, Session>()
+                .ForMember(dest => dest.Capicity, opt => opt.MapFrom(src => src.Capacity));
+            CreateMap<Session, SessionViewModel>()
+                .ForMember(dest => dest.Capacity, opt => opt.MapFrom(src => src.Capicity))
+                .ForMember(dest => dest.CategoryName, opt => opt.MapFrom(src => src.Category.CategoryName))
+                .ForMember(dest => dest.TrainerName, opt => opt.MapFrom(src => src.Trainer.Name))
+                .ForMember(dest => dest.AvailableSlots, opt => opt.Ignore());
+            CreateMap<Category, CategorySelectViewModel>();
+            CreateMap<Trainer, TrainerSelectViewModel>()
+                .ForMember(dest => dest.TrainerName, opt => opt.MapFrom(src => src.Name));
         }
     }
 }

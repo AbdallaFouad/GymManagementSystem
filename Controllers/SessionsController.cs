@@ -1,6 +1,8 @@
 ﻿using GymManagementSystem.BLL.Services.Classes;
 using GymManagementSystem.BLL.Services.Interfaces;
+using GymManagementSystem.BLL.ViewModels.SessionViewModels;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GymManagementSystem.PL.Controllers
 {
@@ -17,5 +19,37 @@ namespace GymManagementSystem.PL.Controllers
         {   var sessions = await _sessionService.GetAllSessionsAsync(ct);
             return View(sessions);
         }
+
+        public async Task <IActionResult> Create(CancellationToken ct)
+        {
+            await populateDropDownAsync(ct);
+            return View();
+        }
+
+        
+        [HttpPost]
+        public async Task<IActionResult> Create(CreateSessionViewModel model, CancellationToken ct)
+        {
+            if (!ModelState.IsValid)
+            {
+                await populateDropDownAsync(ct);
+                return View(model);
+            }
+            var (success, message) = await _sessionService.CreateSessionAsync(model, ct);
+            if (success)
+            {
+                TempData["SuccessMessage"] = message;
+                return RedirectToAction(nameof(Index));
+            }
+            TempData["ErrorMessage"] = message;
+            await populateDropDownAsync(ct);
+            return View(model);
+        }
+        private async Task populateDropDownAsync(CancellationToken ct)
+        {
+            ViewBag.Categories = new SelectList (await _sessionService.GetCategoriesForDropDownAsync(ct), "Id", "CategoryName");
+            ViewBag.Trainers = new SelectList (await _sessionService.GetTrainersForDropDownAsync(ct), "Id","TrainerName");
+        }
+
     }
 }
