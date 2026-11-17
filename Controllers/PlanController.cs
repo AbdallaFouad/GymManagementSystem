@@ -37,7 +37,7 @@ namespace GymManagementSystem.Controllers
             var plan = await _planService.GetPlanToUpdateAsync(id, ct);
             if (plan == null)
             {
-                TempData["ErrorMessage"] = "Plan cannot be edited (not found, inactive or has active membership";
+                TempData["ErrorMessage"] = "Plan cannot be edited (not found, inactive or has active membership)";
                 return RedirectToAction(nameof(Index));
             }
             return View(plan);
