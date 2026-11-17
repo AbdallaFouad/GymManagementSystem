@@ -29,16 +29,16 @@ namespace GymManagementSystem.DAL.Repositories.Classes
             return entity;
         }
 
-        public void AddAsync(T entity)
+        public void Add(T entity)
         {
             _dbSet.Add(entity);
         }
 
-        public void UpdateAsync(T entity)
+        public void Update(T entity)
         {
             _dbSet.Update(entity);
         }
-        public void DeleteAsync(T entity)
+        public void Delete(T entity)
         {
             _dbSet.Remove(entity);
         }

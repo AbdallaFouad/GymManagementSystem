@@ -39,7 +39,7 @@ namespace GymManagementSystem.BLL.Services.Classes
                 Specialities = model.Specialities,
                 
             };
-            _unitOfWork.GetRepository<Trainer>().AddAsync(entity);
+            _unitOfWork.GetRepository<Trainer>().Add(entity);
             var result = await _unitOfWork.SaveChangesAsync(ct);
             return result > 0;
         }
@@ -99,7 +99,7 @@ namespace GymManagementSystem.BLL.Services.Classes
             if (trainer is null) return false;
             var hasFutureSessions = await _unitOfWork.GetRepository<Session>().AnyAsync(s => s.TrainerId == trainerId && s.StartDate > DateTime.Now, ct);
             if (hasFutureSessions) return false;
-            _unitOfWork.GetRepository<Trainer>().DeleteAsync(trainer);
+            _unitOfWork.GetRepository<Trainer>().Delete(trainer);
             var result = await _unitOfWork.SaveChangesAsync(ct);
             return result > 0;
         }
@@ -125,7 +125,7 @@ namespace GymManagementSystem.BLL.Services.Classes
             trainer.Address.City = model.City;
             trainer.UpdatedAt = DateTime.Now;
 
-            _unitOfWork.GetRepository<Trainer>().UpdateAsync(trainer);
+            _unitOfWork.GetRepository<Trainer>().Update(trainer);
             var result = await _unitOfWork.SaveChangesAsync(ct);
             return result > 0;
         }

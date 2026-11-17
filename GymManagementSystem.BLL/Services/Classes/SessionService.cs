@@ -71,7 +71,7 @@ namespace GymManagementSystem.BLL.Services.Classes
 
             var session = _mapper.Map<Session>(model);
 
-            _unitOfWork.SessionRepository.AddAsync(session);
+            _unitOfWork.SessionRepository.Add(session);
             var result = await _unitOfWork.SaveChangesAsync(ct);
             return result > 0 ? (true, "Session created successfully.") : (false, "The session could not be saved.");
         }

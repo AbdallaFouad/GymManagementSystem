@@ -11,9 +11,9 @@ namespace GymManagementSystem.DAL.Repositories.Interfaces
         Task<IEnumerable<T>> GetAllAsync(bool tracking = false, CancellationToken ct = default);
         Task<T?> GetByIdAsync(int id, CancellationToken ct = default);
 
-        void AddAsync(T entity);
-        void UpdateAsync(T entity);
-        void DeleteAsync(T entity);
+        void Add(T entity);
+        void Update(T entity);
+        void Delete(T entity);
 
         Task<bool> AnyAsync(Expression<Func<T, bool>> predicate, CancellationToken ct = default);
         Task<T?> FirstOrDefault(Expression<Func<T, bool>> predicate, bool tracking = false, CancellationToken ct = default);

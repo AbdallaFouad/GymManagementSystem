@@ -71,7 +71,7 @@ namespace GymManagementSystem.BLL.Services.Classes
                 return false;
             plan.IsActive = !plan.IsActive;
             plan.UpdatedAt = DateTime.Now;
-            _unitOfWork.GetRepository<Plan>().UpdateAsync(plan);
+            _unitOfWork.GetRepository<Plan>().Update(plan);
             var result = await _unitOfWork.SaveChangesAsync(ct);
             return result > 0;
         }
@@ -86,7 +86,7 @@ namespace GymManagementSystem.BLL.Services.Classes
             plan.DurationDays = model.DurationDays;
             plan.Price = model.Price;
             plan.UpdatedAt = DateTime.Now;
-            _unitOfWork.GetRepository<Plan>().UpdateAsync(plan);
+            _unitOfWork.GetRepository<Plan>().Update(plan);
             var result = await _unitOfWork.SaveChangesAsync(ct);
             return result > 0;
         }
