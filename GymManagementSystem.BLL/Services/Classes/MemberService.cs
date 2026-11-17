@@ -1,4 +1,5 @@
-﻿using GymManagementSystem.BLL.Services.Interfaces;
+﻿using AutoMapper;
+using GymManagementSystem.BLL.Services.Interfaces;
 using GymManagementSystem.BLL.ViewModels.MemberViewModels;
 using GymManagementSystem.DAL.Data.Models;
 using GymManagementSystem.DAL.Repositories.Interfaces;
@@ -13,10 +14,12 @@ namespace GymManagementSystem.BLL.Services.Classes
     {
       
         private readonly IUnitOfWork _unitOfWork;
+        private readonly IMapper _mapper;
 
-        public MemberService(IUnitOfWork unitOfWork)
+        public MemberService(IUnitOfWork unitOfWork, IMapper mapper)
         {
             _unitOfWork = unitOfWork;
+            _mapper = mapper;
         }
        
         
@@ -31,22 +34,8 @@ namespace GymManagementSystem.BLL.Services.Classes
             {
                 return false;
             }
-            var member = new Member() 
-            {
-                Name = model.Name,
-                Email = model.Email,
-                Phone = model.Phone,
-                Address = new Address() {BuildingNumber = model.BuildingNumber,Street = model.Street,City = model.City },
-                Gender = model.Gender,
-                DateOfBirth = model.DateOfBirth,
-                HealthRecord = new HealthRecord()
-                {
-                    Height = model.HealthRecordViewModel.Height,
-                    Weight = model.HealthRecordViewModel.Weight,
-                    BloodType = model.HealthRecordViewModel.BloodType,
-                    Note = model.HealthRecordViewModel.Note
-                }
-            };
+            var member = _mapper.Map<CreateMemberViewModel, Member>(model);
+        
             repo.AddAsync(member);
             var result = await _unitOfWork.SaveChangesAsync(ct);
             return result > 0;
@@ -60,15 +49,8 @@ namespace GymManagementSystem.BLL.Services.Classes
             {
                 return [];
             }
-            var memberViewModels = members.Select(m => new MemberViewModel
-            {
-                Id = m.Id,
-                Name = m.Name,
-                Email = m.Email,
-                Phone = m.Phone,
-                Photo = m.Photo,
-                Gender = m.Gender
-            });
+            var memberViewModels = _mapper.Map<IEnumerable<MemberViewModel>>(members);
+
             return memberViewModels;
         }
 
@@ -79,18 +61,7 @@ namespace GymManagementSystem.BLL.Services.Classes
             {
                 return null;
             }
-            var memberViewModel = new MemberViewModel
-            {
-                Name = member.Name,
-                Email = member.Email,
-                Phone = member.Phone,
-                Photo = member.Photo,
-                Gender = member.Gender,
-                DateOfBirth = member.DateOfBirth.ToShortDateString(),
-                Address = $"{member.Address.BuildingNumber} {member.Address.Street}, {member.Address.City}",
-
-               
-            };
+            var memberViewModel = _mapper.Map<MemberViewModel>(member);
             var membership = await _unitOfWork.GetRepository<Membership>().FirstOrDefault(m => m.MemberId == memberId && m.EndDate > DateTime.Now, ct: ct );
             if (membership is not null)
             {
@@ -111,13 +82,7 @@ namespace GymManagementSystem.BLL.Services.Classes
             if (healthRecord is null)
              return null;
             
-            return new HealthRecordViewModel() 
-            {
-                Weight = healthRecord.Weight,
-                Height = healthRecord.Height,
-                Note = healthRecord.Note,
-                BloodType = healthRecord.BloodType
-            };
+            return _mapper.Map<HealthRecordViewModel>(healthRecord);
         }
 
         public async Task<MemberToUpdateViewModel?> GetMemberToUpdateAsync(int memberId, CancellationToken ct = default)
@@ -126,16 +91,7 @@ namespace GymManagementSystem.BLL.Services.Classes
 
             if (member is null)
                 return null;
-            return new MemberToUpdateViewModel()
-            {
-                Name = member.Name,
-                Email = member.Email,
-                Phone = member.Phone,
-                Photo = member.Photo,
-                BuildingNumber = member.Address.BuildingNumber,
-                City = member.Address.City,
-                Street = member.Address.Street,
-            };
+            return _mapper.Map<MemberToUpdateViewModel>(member);
         }
 
      
