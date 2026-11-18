@@ -284,7 +284,7 @@ namespace GymManagementSystem.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("Capicity")
+                    b.Property<int>("Capacity")
                         .HasColumnType("int");
 
                     b.Property<int>("CategoryId")
@@ -317,7 +317,7 @@ namespace GymManagementSystem.Migrations
 
                     b.ToTable("Sessions", t =>
                         {
-                            t.HasCheckConstraint("CapacityCheck", "[Capicity] BETWEEN 1 AND 25");
+                            t.HasCheckConstraint("CapacityCheck", "[Capacity] BETWEEN 1 AND 25");
 
                             t.HasCheckConstraint("DateCheck", "[EndDate] > [StartDate]");
                         });

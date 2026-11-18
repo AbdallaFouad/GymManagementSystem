@@ -63,7 +63,8 @@ namespace GymManagementSystem.Controllers
             var result = await _planService.ToogleActivationAsync(id, ct);
             if (result)
                 TempData["SuccessMessage"] = "Plan status changed";
-            TempData["ErrorMessage"] = "Failed to change the plan status";
+            else
+                TempData["ErrorMessage"] = "Failed to change the plan status";
             return RedirectToAction(nameof(Index));
         }
     }

@@ -10,7 +10,7 @@ public class SessionConfiguration : IEntityTypeConfiguration<Session>
         {
             table.HasCheckConstraint(
                 "CapacityCheck",
-                "[Capicity] BETWEEN 1 AND 25");
+                "[Capacity] BETWEEN 1 AND 25");
 
             table.HasCheckConstraint(
                 "DateCheck",

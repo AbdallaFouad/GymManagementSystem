@@ -7,7 +7,7 @@ namespace GymManagementSystem.DAL.Data.Models
     public class Session : BaseEntity
     {
         public string Description { get; set; } = default!;
-        public int Capicity { get; set; }
+        public int Capacity { get; set; }
         public DateTime StartDate { get; set; }
         public DateTime EndDate { get; set; }
 
