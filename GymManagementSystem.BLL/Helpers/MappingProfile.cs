@@ -53,11 +53,9 @@ namespace GymManagementSystem.BLL.Helpers
         }
         private void MapSession() 
         {
-            // The entity property is spelled "Capicity", so it has to be mapped by hand.
-            CreateMap<CreateSessionViewModel, Session>()
-                .ForMember(dest => dest.Capicity, opt => opt.MapFrom(src => src.Capacity));
+            CreateMap<CreateSessionViewModel, Session>();
+            CreateMap<Session, UpdateSessionViewModel>().ReverseMap();
             CreateMap<Session, SessionViewModel>()
-                .ForMember(dest => dest.Capacity, opt => opt.MapFrom(src => src.Capicity))
                 .ForMember(dest => dest.CategoryName, opt => opt.MapFrom(src => src.Category.CategoryName))
                 .ForMember(dest => dest.TrainerName, opt => opt.MapFrom(src => src.Trainer.Name))
                 .ForMember(dest => dest.AvailableSlots, opt => opt.Ignore());

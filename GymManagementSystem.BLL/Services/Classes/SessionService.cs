@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using GymManagementSystem.BLL.Helpers;
 using GymManagementSystem.BLL.Services.Interfaces;
 using GymManagementSystem.BLL.ViewModels.SessionViewModels;
 using GymManagementSystem.DAL.Data.Models;
@@ -40,40 +41,36 @@ namespace GymManagementSystem.BLL.Services.Classes
             return sessionViewModels;
         }
 
-        public async Task<(bool Success, string Message)> CreateSessionAsync(CreateSessionViewModel model, CancellationToken ct = default)
+        public async Task<Result> CreateSessionAsync(CreateSessionViewModel model, CancellationToken ct = default)
         {
             if (model.EndDate <= model.StartDate)
-                return (false, "End date must be after the start date.");
+                return Result.Validation("End date must be after the start date.");
 
             if (model.StartDate < DateTime.Now)
-                return (false, "Start date cannot be in the past.");
+                return Result.Validation("Start date cannot be in the past.");
 
             var trainer = await _unitOfWork.GetRepository<Trainer>().GetByIdAsync(model.TrainerId, ct);
             if (trainer == null)
-                return (false, "The selected trainer does not exist.");
+                return Result.NotFound("Trainer not found.");
 
             var category = await _unitOfWork.GetRepository<Category>().GetByIdAsync(model.CategoryId, ct);
             if (category == null)
-                return (false, "The selected category does not exist.");
+                return Result.NotFound("Category not found.");
 
-            // A General Fitness trainer can teach any category, other trainers only their own speciality.
-            var isGeneralFitness = trainer.Specialities == Specialities.GeneralFitness;
-            var categoryMatchesSpeciality = Enum.TryParse<Specialities>(category.CategoryName, true, out var categorySpeciality)
-                                            && categorySpeciality == trainer.Specialities;
-            if (!isGeneralFitness && !categoryMatchesSpeciality)
-                return (false, $"{trainer.Name} cannot teach {category.CategoryName}. The category must match the trainer's speciality.");
+            if (!CanTeach(trainer, category))
+                return Result.Validation($"{trainer.Name} cannot teach {category.CategoryName}. The category must match the trainer's speciality.");
 
             var hasOverlap = await _unitOfWork.SessionRepository.AnyAsync(s => s.TrainerId == model.TrainerId
                                                                               && s.StartDate < model.EndDate
                                                                               && s.EndDate > model.StartDate, ct);
             if (hasOverlap)
-                return (false, "The trainer already has a session during this time.");
+                return Result.Fail("The trainer already has a session during this time.");
 
             var session = _mapper.Map<Session>(model);
 
             _unitOfWork.SessionRepository.Add(session);
             var result = await _unitOfWork.SaveChangesAsync(ct);
-            return result > 0 ? (true, "Session created successfully.") : (false, "The session could not be saved.");
+            return result > 0 ? Result.Ok() : Result.Fail("The session could not be saved.");
         }
 
         public async Task<IEnumerable<CategorySelectViewModel>> GetCategoriesForDropDownAsync(CancellationToken ct = default)
@@ -86,6 +83,91 @@ namespace GymManagementSystem.BLL.Services.Classes
         {
             var trainers = await _unitOfWork.GetRepository<Trainer>().GetAllAsync(ct: ct);
             return _mapper.Map<IEnumerable<TrainerSelectViewModel>>(trainers);
+        }
+
+      
+        
+        public async Task<SessionViewModel?> GetSessionByIdAsync(int sessionId, CancellationToken ct = default)
+        {
+            var session = await _unitOfWork.SessionRepository.GetSessionWithTrainerAndCategoryAsync(sessionId, ct);
+            if (session == null)
+                return null;
+            var sessionViewModel = _mapper.Map<SessionViewModel>(session);
+            sessionViewModel.AvailableSlots = session.Capacity - await _unitOfWork.SessionRepository.GetCountOfBookedSlotsAsync(session.Id, ct);
+            return sessionViewModel;
+        }
+
+        public async Task<UpdateSessionViewModel?> GetSessionToUpdateAsync(int sessionId, CancellationToken ct = default)
+        {
+            var session = await _unitOfWork.SessionRepository.GetByIdAsync(sessionId, ct);
+            if (session == null || !await IsSessionValidForUpdate(session, ct))
+                return null;
+            return _mapper.Map<UpdateSessionViewModel>(session);
+        }
+
+        public async Task<Result> UpdateSessionAsync(int sessionId, UpdateSessionViewModel model, CancellationToken ct = default)
+        {
+            var session = await _unitOfWork.SessionRepository.GetByIdAsync(sessionId, ct);
+            if (session == null)
+                return Result.NotFound("Session not found.");
+
+            if (session.StartDate <= DateTime.Now)
+                return Result.Validation("Cannot update a session that has already started.");
+
+            var bookingCount = await _unitOfWork.SessionRepository.GetCountOfBookedSlotsAsync(session.Id, ct);
+            if (bookingCount > 0)
+                return Result.Validation("Cannot update a session that has bookings.");
+
+            if (model.EndDate <= model.StartDate)
+                return Result.Validation("End date must be after the start date.");
+
+            if (model.StartDate < DateTime.Now)
+                return Result.Validation("Start date cannot be in the past.");
+
+            var trainerRepo = _unitOfWork.GetRepository<Trainer>();
+            var trainer = await trainerRepo.GetByIdAsync(model.TrainerId, ct);
+            if (trainer == null)
+                return Result.NotFound("Trainer not found.");
+
+            var category = await _unitOfWork.GetRepository<Category>().GetByIdAsync(session.CategoryId, ct);
+            if (category == null)
+                return Result.NotFound("Category not found.");
+
+            if (!CanTeach(trainer, category))
+                return Result.Validation($"{trainer.Name} cannot teach {category.CategoryName}. The category must match the trainer's speciality.");
+
+            var hasOverlap = await _unitOfWork.SessionRepository.AnyAsync(s => s.TrainerId == model.TrainerId
+                                                                              && s.Id != session.Id
+                                                                              && s.StartDate < model.EndDate
+                                                                              && s.EndDate > model.StartDate, ct);
+            if (hasOverlap)
+                return Result.Fail("The trainer already has a session during this time.");
+
+            _mapper.Map(model, session);
+            session.UpdatedAt = DateTime.Now;
+
+            _unitOfWork.SessionRepository.Update(session);
+            var result = await _unitOfWork.SaveChangesAsync(ct);
+            
+            return result > 0 ? Result.Ok() : Result.Fail("The session could not be updated.");
+        }
+
+
+        private async Task<bool> IsSessionValidForUpdate(Session session , CancellationToken ct = default) 
+        {
+            if (session.StartDate <= DateTime.Now)
+                return false;
+            var bookingCount = await _unitOfWork.SessionRepository.GetCountOfBookedSlotsAsync(session.Id, ct);
+            return bookingCount == 0;
+        }
+
+        // A General Fitness trainer can teach any category, other trainers only their own speciality.
+        private static bool CanTeach(Trainer trainer, Category category)
+        {
+            if (trainer.Specialities == Specialities.GeneralFitness)
+                return true;
+            return Enum.TryParse<Specialities>(category.CategoryName, true, out var categorySpeciality)
+                   && categorySpeciality == trainer.Specialities;
         }
     }
 }

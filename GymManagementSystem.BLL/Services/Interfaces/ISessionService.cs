@@ -1,4 +1,5 @@
-﻿using GymManagementSystem.BLL.ViewModels.PlanViewModels;
+﻿using GymManagementSystem.BLL.Helpers;
+using GymManagementSystem.BLL.ViewModels.PlanViewModels;
 using GymManagementSystem.BLL.ViewModels.SessionViewModels;
 using System;
 using System.Collections.Generic;
@@ -9,13 +10,13 @@ namespace GymManagementSystem.BLL.Services.Interfaces
     public interface ISessionService
     {
         Task<IEnumerable<SessionViewModel>> GetAllSessionsAsync(CancellationToken ct = default);
-        Task<(bool Success, string Message)> CreateSessionAsync(CreateSessionViewModel model, CancellationToken ct = default);
+        Task<Result> CreateSessionAsync(CreateSessionViewModel model, CancellationToken ct = default);
         Task<IEnumerable<CategorySelectViewModel>> GetCategoriesForDropDownAsync(CancellationToken ct = default);
         Task<IEnumerable<TrainerSelectViewModel>> GetTrainersForDropDownAsync(CancellationToken ct = default);
 
-        //Task<SessionViewModel> GetSessionByIdAsync(int sessionId, CancellationToken ct = default);
-        //Task<UpdateSessionViewModel> GetSessionToUpdateAsync(int sessionId, CancellationToken ct = default);
-        //Task<bool> UpdateSessionAsync(int id, UpdateSessionViewModel model, CancellationToken ct = default);
+        Task<SessionViewModel?> GetSessionByIdAsync(int sessionId, CancellationToken ct = default);
+        Task<UpdateSessionViewModel?> GetSessionToUpdateAsync(int sessionId, CancellationToken ct = default);
+        Task<Result> UpdateSessionAsync(int sessionId, UpdateSessionViewModel model, CancellationToken ct = default);
 
     }
 }

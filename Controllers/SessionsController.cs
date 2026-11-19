@@ -35,16 +35,64 @@ namespace GymManagementSystem.PL.Controllers
                 await populateDropDownAsync(ct);
                 return View(model);
             }
-            var (success, message) = await _sessionService.CreateSessionAsync(model, ct);
-            if (success)
+            var result = await _sessionService.CreateSessionAsync(model, ct);
+            if (result.Success)
             {
-                TempData["SuccessMessage"] = message;
+                TempData["SuccessMessage"] = "Session created successfully";
                 return RedirectToAction(nameof(Index));
             }
-            TempData["ErrorMessage"] = message;
+            TempData["ErrorMessage"] = result.Error;
             await populateDropDownAsync(ct);
             return View(model);
         }
+
+
+        public async Task<IActionResult> Details(int id, CancellationToken ct)
+        {
+            var session = await _sessionService.GetSessionByIdAsync(id, ct);
+            if (session == null)
+            {
+                 
+                TempData["ErrorMessage"] = "Session not found";
+                return RedirectToAction(nameof(Index));
+            }
+            return View(session);
+        }
+
+
+
+        public async Task<IActionResult> Edit(int id , CancellationToken ct)
+        {
+            var session = await _sessionService.GetSessionToUpdateAsync(id, ct);
+            if (session == null) 
+            {
+                TempData["ErrorMessage"] = "Session cannot be edited (not found, already started or has bookings)";
+                return RedirectToAction(nameof(Index));
+            }
+            await populateDropDownAsync(ct);
+            return View(session);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Edit(int id , UpdateSessionViewModel model , CancellationToken ct) 
+        {
+            if (!ModelState.IsValid)
+            {
+                await populateDropDownAsync(ct);
+                return View(model);
+            }
+
+            var result = await _sessionService.UpdateSessionAsync(id, model, ct);
+            if (result.Success)
+            {
+                TempData["SuccessMessage"] = "Session updated successfully";
+                return RedirectToAction(nameof(Index));
+            }
+            TempData["ErrorMessage"] = result.Error;
+            await populateDropDownAsync(ct);
+            return View(model);
+        }
+
         private async Task populateDropDownAsync(CancellationToken ct)
         {
             ViewBag.Categories = new SelectList (await _sessionService.GetCategoriesForDropDownAsync(ct), "Id", "CategoryName");
