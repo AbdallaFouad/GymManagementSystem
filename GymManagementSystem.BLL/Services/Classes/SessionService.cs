@@ -161,7 +161,6 @@ namespace GymManagementSystem.BLL.Services.Classes
             return bookingCount == 0;
         }
 
-        // A General Fitness trainer can teach any category, other trainers only their own speciality.
         private static bool CanTeach(Trainer trainer, Category category)
         {
             if (trainer.Specialities == Specialities.GeneralFitness)
@@ -169,5 +168,20 @@ namespace GymManagementSystem.BLL.Services.Classes
             return Enum.TryParse<Specialities>(category.CategoryName, true, out var categorySpeciality)
                    && categorySpeciality == trainer.Specialities;
         }
+        public async Task<Result> RemoveSessionAsync(int sessionId, CancellationToken ct = default)
+        {
+            var session = await _unitOfWork.SessionRepository.GetByIdAsync(sessionId, ct);
+            if (session == null)
+                return Result.NotFound("Session not found.");
+
+            if (session.StartDate <= DateTime.Now)
+                return Result.Fail("Cannot remove an ongoing or completed session.");
+            if (await _unitOfWork.SessionRepository.GetCountOfBookedSlotsAsync(session.Id, ct) > 0)
+                return Result.Fail("Cannot remove a session that has bookings.");
+            _unitOfWork.SessionRepository.Delete(session);
+            var result = await _unitOfWork.SaveChangesAsync(ct);
+            return result > 0 ? Result.Ok() : Result.Fail("The session could not be removed.");
+        }
+
     }
 }

@@ -17,6 +17,7 @@ namespace GymManagementSystem.BLL.Services.Interfaces
         Task<SessionViewModel?> GetSessionByIdAsync(int sessionId, CancellationToken ct = default);
         Task<UpdateSessionViewModel?> GetSessionToUpdateAsync(int sessionId, CancellationToken ct = default);
         Task<Result> UpdateSessionAsync(int sessionId, UpdateSessionViewModel model, CancellationToken ct = default);
+        Task<Result> RemoveSessionAsync(int sessionId, CancellationToken ct = default);
 
     }
 }

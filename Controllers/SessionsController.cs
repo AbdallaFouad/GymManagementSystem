@@ -93,6 +93,33 @@ namespace GymManagementSystem.PL.Controllers
             return View(model);
         }
 
+        public async Task<IActionResult> Delete(int id , CancellationToken ct) 
+        {
+            var session = await _sessionService.GetSessionByIdAsync(id, ct);
+            if (session is null)
+            {
+                TempData["ErrorMessage"] = "Session not found";
+                return RedirectToAction(nameof(Index));
+            }
+            return View();
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> DeleteConfirmed(int id, CancellationToken ct)
+        {
+            var result = await _sessionService.RemoveSessionAsync(id, ct);
+            if (result.Success)
+            {
+                TempData["SuccessMessage"] = "Session deleted successfully";
+            }
+            else
+            {
+                TempData["ErrorMessage"] = result.Error;
+            }
+            return RedirectToAction(nameof(Index));
+        }
+
+
         private async Task populateDropDownAsync(CancellationToken ct)
         {
             ViewBag.Categories = new SelectList (await _sessionService.GetCategoriesForDropDownAsync(ct), "Id", "CategoryName");
