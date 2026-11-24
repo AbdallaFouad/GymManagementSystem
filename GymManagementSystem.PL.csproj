@@ -20,4 +20,8 @@
     <ProjectReference Include="GymManagementSystem.DAL\GymManagementSystem.DAL.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="wwwroot\Files\" />
+  </ItemGroup>
+
 </Project>
