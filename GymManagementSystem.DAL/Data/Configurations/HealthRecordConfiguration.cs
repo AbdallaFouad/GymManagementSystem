@@ -16,6 +16,12 @@ namespace GymManagementSystem.DAL.Data.Configurations
 
             builder.Property(h => h.Note)
                 .HasMaxLength(500);
+
+            builder.Property(h => h.Height)
+                .HasPrecision(5, 2);
+
+            builder.Property(h => h.Weight)
+                .HasPrecision(5, 2);
         }
     }
 }
