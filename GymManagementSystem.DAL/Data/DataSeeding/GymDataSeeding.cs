@@ -10,7 +10,7 @@ using System.Text.Json.Serialization;
 
 namespace GymManagementSystem.DAL.Data.DataSeeding
 {
-    public static class DataSeeding
+    public static class GymDataSeeding
     {
         public static async Task SeedDataAsync(GymDbContext dbContext,
                                                string seedFilePath,    
