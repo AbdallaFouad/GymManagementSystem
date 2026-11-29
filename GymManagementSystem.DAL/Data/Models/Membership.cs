@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Text;
 
 namespace GymManagementSystem.DAL.Data.Models
@@ -14,7 +15,10 @@ namespace GymManagementSystem.DAL.Data.Models
         public int PlanId { get; set; }
         #endregion
         public DateTime EndDate { get; set; }
-        public string Status => EndDate > DateTime.Now ?"Active" : "Expired";
+
+        [NotMapped]
+        public string Status => EndDate > DateTime.Now ? "Active" : "Expired";
+        [NotMapped]
         public bool IsActive => EndDate > DateTime.Now;
 
     }
