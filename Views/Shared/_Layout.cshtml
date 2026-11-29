@@ -1,4 +1,7 @@
-﻿<!DOCTYPE html>
+﻿@{
+    var currentController = ViewContext.RouteData.Values["Controller"]?.ToString();
+}
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8" />
@@ -32,25 +35,25 @@
                     <ul class="navbar-nav m-auto mb-2 mb-lg-0 mt-3 mt-lg-0">
                         <li class="nav-item">
                             <li class="nav-item">
-                                <a class="nav-link active px-3 py-2 mx-2 fw-bolder fs-5" aria-current="page" asp-controller="Home" asp-action="Index">Home</a>
+                                <a class="nav-link px-3 py-2 mx-2 fw-bolder fs-5 @(currentController == "Home" ? "active" : "text-black-alternative")" aria-current="page" asp-controller="Home" asp-action="Index">Home</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link  px-3 py-2 mx-2 fw-bolder fs-5" aria-current="page" asp-controller="Members" asp-action="Index">Members</a>
+                                <a class="nav-link  px-3 py-2 mx-2 fw-bolder fs-5 @(currentController == "Members" ? "active" : "text-black-alternative")" aria-current="page" asp-controller="Members" asp-action="Index">Members</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link  px-3 py-2 mx-2 fw-bolder fs-5" aria-current="page" asp-controller="Trainers" asp-action="Index">Trainers</a>
+                                <a class="nav-link  px-3 py-2 mx-2 fw-bolder fs-5 @(currentController == "Trainers" ? "active" : "text-black-alternative")" aria-current="page" asp-controller="Trainers" asp-action="Index">Trainers</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link  px-3 py-2 mx-2 fw-bolder fs-5" aria-current="page" asp-controller="Sessions" asp-action="Index">Sessions</a>
+                                <a class="nav-link  px-3 py-2 mx-2 fw-bolder fs-5 @(currentController == "Sessions" ? "active" : "text-black-alternative")" aria-current="page" asp-controller="Sessions" asp-action="Index">Sessions</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link  px-3 py-2 mx-2 fw-bolder fs-5" aria-current="page" asp-controller="Plans" asp-action="Index">Plans</a>
+                                <a class="nav-link  px-3 py-2 mx-2 fw-bolder fs-5 @(currentController == "Plans" ? "active" : "text-black-alternative")" aria-current="page" asp-controller="Plans" asp-action="Index">Plans</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link  px-3 py-2 mx-2 fw-bolder fs-5" aria-current="page" href="#">Memberships</a>
+                                <a class="nav-link  px-3 py-2 mx-2 fw-bolder fs-5 @(currentController == "Memberships" ? "active" : "text-black-alternative")" aria-current="page" href="#">Memberships</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link  px-3 py-2 mx-2 fw-bolder fs-5" aria-current="page" href="#">Sessions Schedule</a>
+                                <a class="nav-link  px-3 py-2 mx-2 fw-bolder fs-5 @(currentController == "Bookings" ? "active" : "text-black-alternative")" aria-current="page" href="#">Sessions Schedule</a>
                             </li>
                             <li class="nav-item">
                                 <form asp-action="Logout" asp-controller="Account" method="post" class="d-inline">
