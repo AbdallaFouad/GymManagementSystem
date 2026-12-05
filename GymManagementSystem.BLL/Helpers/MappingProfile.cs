@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using GymManagementSystem.BLL.ViewModels.BookingViewModels;
 using GymManagementSystem.BLL.ViewModels.MembershipViewModels;
 using GymManagementSystem.BLL.ViewModels.MemberViewModels;
 using GymManagementSystem.BLL.ViewModels.SessionViewModels;
@@ -16,6 +17,7 @@ namespace GymManagementSystem.BLL.Helpers
             MapMember();
             MapSession();
             MapMembership();
+            MapBooking();
 
         }
 
@@ -79,6 +81,16 @@ namespace GymManagementSystem.BLL.Helpers
             CreateMap<Member, MemberSelectDropdownViewModel>();
             CreateMap<Plan, PlanSelectDropdownViewModel>();
 
+        }
+
+        private void MapBooking()
+        {
+            CreateMap<Booking, MemberForSessionViewModel>()
+                .ForMember(dest => dest.MemberName, options => options.MapFrom(src => src.Member.Name))
+                .ForMember(dest => dest.BookingDate, options => options.MapFrom(src => src.CreatedAt.ToString("yyyy-MM-dd HH:mm")));
+
+            CreateMap<CreateBookingViewModel, Booking>()
+                .ForMember(dest => dest.CreatedAt, options => options.MapFrom(src => DateTime.Now));
         }
     }
 }

@@ -70,13 +70,13 @@ namespace GymManagementSystem.BLL.Services.Classes
 
         public async Task<IEnumerable<MemberSelectDropdownViewModel>> GetMembersForDropdownAsync(CancellationToken ct = default)
         {
-            var members = await _unitOfWork.GetRepository<Member>().GetAllAsync(false, ct);
+            var members = await _unitOfWork.GetRepository<Member>().GetAllAsync(ct: ct);
             return _mapper.Map<IEnumerable<MemberSelectDropdownViewModel>>(members);
         }
 
         public async Task<IEnumerable<PlanSelectDropdownViewModel>> GetPlansForDropdownAsync(CancellationToken ct = default)
         {
-            var plans = await _unitOfWork.GetRepository<Plan>().GetAllAsync(false, ct);
+            var plans = await _unitOfWork.GetRepository<Plan>().GetAllAsync(ct: ct);
             return _mapper.Map<IEnumerable<PlanSelectDropdownViewModel>>(plans.Where(p => p.IsActive));
         }
     }

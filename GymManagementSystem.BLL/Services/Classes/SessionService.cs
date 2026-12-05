@@ -26,7 +26,7 @@ namespace GymManagementSystem.BLL.Services.Classes
 
         public async Task<IEnumerable<SessionViewModel>> GetAllSessionsAsync(CancellationToken ct = default)
         {
-            var sessions =  await _unitOfWork.SessionRepository.GetAllSessionsWithTrainerAndCategoryAsync(ct);
+            var sessions =  await _unitOfWork.SessionRepository.GetAllSessionsWithTrainerAndCategoryAsync(ct: ct);
 
             if (!sessions.Any())
             {

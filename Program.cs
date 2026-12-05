@@ -34,6 +34,8 @@ namespace GymManagementSystem
             builder.Services.AddScoped<ISessionRepository, SessionRepository>();
             builder.Services.AddScoped<IMembershipRepository, MembershipRepository>();
             builder.Services.AddScoped<IAttachmentService, AttachmentService>();
+            builder.Services.AddScoped<IBookingRepository, BookingRepository>();
+            builder.Services.AddScoped<IBookingService, BookingService>();
             builder.Services.AddIdentity<ApplicationUser,IdentityRole>(config =>
             {               /*DEFAULT*/
                 //config.Password.RequiredLength = 8;

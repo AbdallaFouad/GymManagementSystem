@@ -4,6 +4,7 @@ using GymManagementSystem.DAL.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
+using System.Linq.Expressions;
 using System.Text;
 
 namespace GymManagementSystem.DAL.Repositories.Classes
@@ -17,9 +18,11 @@ namespace GymManagementSystem.DAL.Repositories.Classes
             _dbContext = dbContext;
         }
 
-        public async Task<IEnumerable<Session>> GetAllSessionsWithTrainerAndCategoryAsync(CancellationToken ct = default)
+        public async Task<IEnumerable<Session>> GetAllSessionsWithTrainerAndCategoryAsync(Expression<Func<Session, bool>>? predicate = null, CancellationToken ct = default)
         {
-            var sessions =  _dbContext.Sessions.Include(s => s.Trainer).Include(s => s.Category);
+            IQueryable<Session> sessions = _dbContext.Sessions.Include(s => s.Trainer).Include(s => s.Category);
+            if (predicate is not null)
+                sessions = sessions.Where(predicate);
             return await sessions.ToListAsync(ct);
 
         }

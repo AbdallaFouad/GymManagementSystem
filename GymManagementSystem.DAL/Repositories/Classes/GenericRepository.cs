@@ -18,9 +18,14 @@ namespace GymManagementSystem.DAL.Repositories.Classes
             _dbContext = dbContext;
             _dbSet = _dbContext.Set<T>();
         }
-        public async Task<IEnumerable<T>> GetAllAsync(bool tracking = false, CancellationToken ct = default)
+        public async Task<IEnumerable<T>> GetAllAsync(Expression<Func<T, bool>>? predicate = null, bool tracking = false, CancellationToken ct = default)
         {
-            var entites = tracking ? _dbSet.ToListAsync(ct) : _dbSet.AsNoTracking().ToListAsync(ct);
+            var query = _dbSet.AsQueryable();
+            if (predicate != null)
+            {
+                query = query.Where(predicate);
+            }
+            var entites = tracking ? query.ToListAsync(ct) : query.AsNoTracking().ToListAsync(ct);
             return await entites;
         }
         public async Task<T?> GetByIdAsync(int id, CancellationToken ct = default)
